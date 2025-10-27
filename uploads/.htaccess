@@ -1,0 +1,24 @@
+# Permitir acceso a imágenes
+<Files "*.jpg">
+    Require all granted
+</Files>
+<Files "*.jpeg">
+    Require all granted
+</Files>
+<Files "*.png">
+    Require all granted
+</Files>
+<Files "*.gif">
+    Require all granted
+</Files>
+<Files "*.webp">
+    Require all granted
+</Files>
+
+# Denegar otros archivos
+<Files "*">
+    Require all denied
+</Files>
+<FilesMatch "\.(jpg|jpeg|png|gif|webp)$">
+    Require all granted
+</FilesMatch>

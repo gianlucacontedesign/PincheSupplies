@@ -1,0 +1,10 @@
+<!-- Incluir CSS del logo en el <head> de tus archivos -->
+<link rel="stylesheet" href="css/logo-final.css">
+
+<!-- O usar PHP para incluir automáticamente -->
+<?php
+if (file_exists("config/logo.php")) {
+    include_once "config/logo.php";
+    echo "<link rel=\"stylesheet\" href=\"css/logo-final.css\">";
+}
+?>

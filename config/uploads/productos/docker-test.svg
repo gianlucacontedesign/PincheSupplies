@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fondo gradiente -->
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Fondo -->
+  <rect width="100%" height="100%" fill="url(#grad1)"/>
+  
+  <!-- Círculo principal -->
+  <circle cx="200" cy="150" r="80" fill="#ffffff" opacity="0.2"/>
+  <circle cx="200" cy="150" r="60" fill="#ffffff" opacity="0.4"/>
+  <circle cx="200" cy="150" r="40" fill="#ffffff"/>
+  
+  <!-- Icono de check -->
+  <path d="M180 150 L195 165 L220 135" stroke="#667eea" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Texto principal -->
+  <text x="200" y="220" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">
+    DOCKER TEST
+  </text>
+  
+  <!-- Texto secundario -->
+  <text x="200" y="245" font-family="Arial, sans-serif" font-size="14" fill="white" text-anchor="middle" opacity="0.8">
+    Imagen de Prueba
+  </text>
+  
+  <!-- Texto adicional -->
+  <text x="200" y="270" font-family="Arial, sans-serif" font-size="12" fill="white" text-anchor="middle" opacity="0.6">
+    Si ves esto, ¡Docker funciona!
+  </text>
+  
+  <!-- Decoración -->
+  <circle cx="50" cy="50" r="3" fill="white" opacity="0.6"/>
+  <circle cx="350" cy="50" r="3" fill="white" opacity="0.6"/>
+  <circle cx="50" cy="250" r="3" fill="white" opacity="0.6"/>
+  <circle cx="350" cy="250" r="3" fill="white" opacity="0.6"/>
+</svg>

@@ -1,0 +1,22 @@
+/* Reglas específicas para eliminar blur del logo */
+.logo-image,
+img.logo-image,
+.navbar-brand img,
+.logo-section img {
+    filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    -webkit-filter: none !important;
+    image-rendering: auto !important;
+    image-rendering: -webkit-optimize-contrast !important;
+}
+
+/* Asegurar que contenedores del logo no tengan blur */
+.navbar-brand,
+.logo-section,
+.header-container,
+.logo-container {
+    filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}

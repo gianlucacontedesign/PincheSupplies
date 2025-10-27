@@ -1,0 +1,1 @@
+{"host":"db","user":"root","pass":"pinche123","name":"Configuraci\u00f3n Docker (pinche123)"}

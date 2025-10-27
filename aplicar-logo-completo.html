@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Aplicar Logo en Todo el Sitio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #16a34a 0%, #059669 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+        }
+        
+        .status-check {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .check-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+        
+        .check-icon {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .success-icon { color: #16a34a; }
+        .error-icon { color: #dc2626; }
+        .warning-icon { color: #d97706; }
+        
+        .description {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #16a34a 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 10px;
+            min-width: 200px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(22, 163, 74, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 500;
+            display: none;
+            text-align: left;
+        }
+        
+        .success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+        
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        
+        .file-list {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Aplicar Logo Final</h1>
+        
+        <p class="description">
+            Esta herramienta aplicará el logo <strong>images/logo.jpg</strong> 
+            en todos los archivos del sitio con el tamaño 100px × 200px.
+        </p>
+        
+        <div class="status-check" id="statusCheck">
+            <h3>📋 Verificación previa:</h3>
+            <div class="check-item">
+                <span class="check-icon" id="logoIcon">🔄</span>
+                <span id="logoStatus">Verificando logo...</span>
+            </div>
+            <div class="check-item">
+                <span class="check-icon" id="cssIcon">🔄</span>
+                <span id="cssStatus">Verificando CSS...</span>
+            </div>
+            <div class="check-item">
+                <span class="check-icon" id="phpIcon">🔄</span>
+                <span id="phpStatus">Verificando archivos PHP...</span>
+            </div>
+        </div>
+        
+        <button class="btn" id="applyBtn" onclick="aplicarLogoCompleto()" disabled>
+            🚀 Aplicar Logo Completo
+        </button>
+        
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        // Verificar estado al cargar
+        window.onload = function() {
+            verificarEstado();
+        };
+        
+        async function verificarEstado() {
+            try {
+                // Verificar logo
+                const logoImg = new Image();
+                logoImg.onload = function() {
+                    document.getElementById('logoIcon').textContent = '✅';
+                    document.getElementById('logoIcon').className = 'check-icon success-icon';
+                    document.getElementById('logoStatus').textContent = 'Logo encontrado en images/logo.jpg';
+                    habilitarBotonSiTodoOk();
+                };
+                logoImg.onerror = function() {
+                    document.getElementById('logoIcon').textContent = '❌';
+                    document.getElementById('logoIcon').className = 'check-icon error-icon';
+                    document.getElementById('logoStatus').innerHTML = 'Logo NO encontrado. <a href="subir-logo-nuevo.html" style="color: #8B5CF6;">Subir logo</a>';
+                };
+                logoImg.src = 'images/logo.jpg?' + Date.now();
+                
+                // Verificar CSS
+                fetch('css/main-rosamonkey.css')
+                    .then(response => {
+                        if (response.ok) {
+                            document.getElementById('cssIcon').textContent = '✅';
+                            document.getElementById('cssIcon').className = 'check-icon success-icon';
+                            document.getElementById('cssStatus').textContent = 'CSS principal encontrado';
+                        } else {
+                            throw new Error('CSS no encontrado');
+                        }
+                        habilitarBotonSiTodoOk();
+                    })
+                    .catch(() => {
+                        document.getElementById('cssIcon').textContent = '⚠️';
+                        document.getElementById('cssIcon').className = 'check-icon warning-icon';
+                        document.getElementById('cssStatus').textContent = 'CSS principal no encontrado (se creará)';
+                        habilitarBotonSiTodoOk();
+                    });
+                
+                // Verificar archivos PHP principales
+                const phpFiles = ['index.php', 'productos.php', 'includes/header.php'];
+                let phpOk = 0;
+                
+                phpFiles.forEach(file => {
+                    fetch(file, { method: 'HEAD' })
+                        .then(response => {
+                            if (response.ok) phpOk++;
+                        })
+                        .finally(() => {
+                            if (phpOk > 0) {
+                                document.getElementById('phpIcon').textContent = '✅';
+                                document.getElementById('phpIcon').className = 'check-icon success-icon';
+                                document.getElementById('phpStatus').textContent = `${phpOk} archivos PHP encontrados`;
+                            } else {
+                                document.getElementById('phpIcon').textContent = '⚠️';
+                                document.getElementById('phpIcon').className = 'check-icon warning-icon';
+                                document.getElementById('phpStatus').textContent = 'Archivos PHP no encontrados (se procesarán los disponibles)';
+                            }
+                            habilitarBotonSiTodoOk();
+                        });
+                });
+                
+            } catch (error) {
+                console.error('Error verificando estado:', error);
+            }
+        }
+        
+        function habilitarBotonSiTodoOk() {
+            const logoIcon = document.getElementById('logoIcon').textContent;
+            const cssIcon = document.getElementById('cssIcon').textContent;
+            const phpIcon = document.getElementById('phpIcon').textContent;
+            
+            // Habilitar si al menos el logo está ok
+            if (logoIcon === '✅') {
+                document.getElementById('applyBtn').disabled = false;
+            }
+        }
+        
+        async function aplicarLogoCompleto() {
+            const btn = document.getElementById('applyBtn');
+            const status = document.getElementById('status');
+            
+            btn.disabled = true;
+            btn.textContent = '🔄 Aplicando logo...';
+            status.style.display = 'none';
+            
+            try {
+                const response = await fetch('aplicar-logo-completo.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        action: 'apply_complete_logo',
+                        logo_path: 'images/logo.jpg',
+                        width: 200,
+                        height: 100
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    status.className = 'status success';
+                    let html = `✅ <strong>¡Logo aplicado exitosamente en todo el sitio!</strong><br><br>`;
+                    
+                    html += `<h4>📊 Resumen de cambios:</h4>`;
+                    html += `<div class="file-list">`;
+                    html += `• Archivos modificados: ${result.archivos_modificados.length}<br>`;
+                    html += `• Configuraciones aplicadas: ${result.configuraciones.length}<br>`;
+                    html += `• Tamaño del logo: 100px × 200px`;
+                    html += `</div>`;
+                    
+                    if (result.archivos_modificados.length > 0) {
+                        html += `<h4>📝 Archivos actualizados:</h4>`;
+                        html += `<div class="file-list">`;
+                        result.archivos_modificados.forEach(archivo => {
+                            html += `• ${archivo}<br>`;
+                        });
+                        html += `</div>`;
+                    }
+                    
+                    html += `<br><strong>🎉 Tu sitio web ahora muestra el logo configurado correctamente!</strong><br>`;
+                    html += `<em>Recarga cualquier página para ver los cambios.</em>`;
+                    
+                    status.innerHTML = html;
+                    btn.textContent = '✅ Logo Aplicado';
+                    
+                } else {
+                    status.className = 'status error';
+                    status.innerHTML = `❌ <strong>Error:</strong> ${result.message}`;
+                    btn.textContent = '❌ Error';
+                    btn.disabled = false;
+                }
+                
+            } catch (error) {
+                status.className = 'status error';
+                status.innerHTML = `❌ <strong>Error de conexión:</strong> ${error.message}`;
+                btn.textContent = '❌ Error';
+                btn.disabled = false;
+            }
+            
+            status.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

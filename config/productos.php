@@ -1,0 +1,317 @@
+<?php
+session_start();
+require_once 'config/database.php';
+require_once 'includes/functions.php';
+
+// Inicializar base de datos
+$database = new Database();
+$db = $database->getConnection();
+
+// Obtener filtros
+$categoria_filter = isset($_GET['categoria']) ? (int)$_GET['categoria'] : 0;
+$subcategoria_filter = isset($_GET['subcategoria']) ? (int)$_GET['subcategoria'] : 0;
+
+// Consultar categorías y subcategorías usando la vista jerárquica
+$categories_query = "SELECT * FROM vista_categorias_completa WHERE activo = 1 ORDER BY COALESCE(parent_id, id), orden, nombre";
+$categories = $db->query($categories_query)->fetchAll();
+
+// Organizar categorías principales y subcategorías
+$categorias_principales = [];
+$subcategorias_por_categoria = [];
+
+foreach ($categories as $category) {
+    if ($category['parent_id'] === null) {
+        $categorias_principales[] = $category;
+    } else {
+        if (!isset($subcategorias_por_categoria[$category['parent_id']])) {
+            $subcategorias_por_categoria[$category['parent_id']] = [];
+        }
+        $subcategorias_por_categoria[$category['parent_id']][] = $category;
+    }
+}
+
+// Construir consulta de productos con jerarquía
+$products_query = "SELECT p.*, 
+                          c.nombre as categoria_nombre,
+                          c.parent_id,
+                          cp.nombre as categoria_padre_nombre,
+                          CASE 
+                              WHEN c.parent_id IS NULL THEN c.nombre
+                              ELSE CONCAT(cp.nombre, ' > ', c.nombre)
+                          END as categoria_completa
+                   FROM productos p 
+                   LEFT JOIN categorias c ON p.categoria_id = c.id 
+                   LEFT JOIN categorias cp ON c.parent_id = cp.id
+                   WHERE p.activo = 1";
+
+$params = [];
+
+// Aplicar filtros
+if ($subcategoria_filter > 0) {
+    $products_query .= " AND p.categoria_id = ?";
+    $params[] = $subcategoria_filter;
+} elseif ($categoria_filter > 0) {
+    $products_query .= " AND (p.categoria_id = ? OR c.parent_id = ?)";
+    $params[] = $categoria_filter;
+    $params[] = $categoria_filter;
+}
+
+$products_query .= " ORDER BY p.destacado DESC, p.id DESC";
+
+$stmt = $db->prepare($products_query);
+$stmt->execute($params);
+$products = $stmt->fetchAll();
+
+// Determinar título de página según filtros
+$page_title = "Todos los Productos";
+if ($subcategoria_filter > 0) {
+    $subcategoria_actual = array_filter($categories, function($c) use ($subcategoria_filter) {
+        return $c['id'] == $subcategoria_filter;
+    });
+    if (!empty($subcategoria_actual)) {
+        $subcategoria_actual = array_values($subcategoria_actual)[0];
+        $page_title = $subcategoria_actual['nombre_completo'];
+    }
+} elseif ($categoria_filter > 0) {
+    $categoria_actual = array_filter($categorias_principales, function($c) use ($categoria_filter) {
+        return $c['id'] == $categoria_filter;
+    });
+    if (!empty($categoria_actual)) {
+        $categoria_actual = array_values($categoria_actual)[0];
+        $page_title = $categoria_actual['nombre'];
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - Pinche Supplies</title>
+    <meta name="description" content="Catálogo completo de insumos profesionales para tatuajes. Máquinas, tintas, agujas, cartuchos y todo lo que necesitas.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="css/main.css" rel="stylesheet">
+</head>
+<body>
+    <?php include 'includes/header.php'; ?>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="hero-title"><?= htmlspecialchars($page_title) ?></h1>
+            <p class="hero-subtitle">
+                <?php if ($categoria_filter || $subcategoria_filter): ?>
+                    <a href="productos.php" class="text-light"><i class="fas fa-arrow-left"></i> Ver todos los productos</a>
+                <?php else: ?>
+                    Descubre nuestra amplia gama de productos de calidad premium diseñados especialmente para ti
+                <?php endif; ?>
+            </p>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="container my-5">
+        <!-- Filter Buttons - Categorías Principales -->
+        <div class="text-center mb-4">
+            <h5 class="mb-3">Categorías Principales</h5>
+            <button class="btn btn-pinche mx-1 mb-2 filter-btn <?= $categoria_filter == 0 && $subcategoria_filter == 0 ? 'active' : '' ?>" 
+                    onclick="window.location.href='productos.php'">
+                <i class="fas fa-th-large"></i> Todos
+            </button>
+            <?php foreach ($categorias_principales as $categoria): ?>
+            <button class="btn btn-outline-pinche mx-1 mb-2 filter-btn <?= $categoria_filter == $categoria['id'] ? 'active' : '' ?>" 
+                    onclick="window.location.href='productos.php?categoria=<?= $categoria['id'] ?>'">
+                <i class="fas fa-folder"></i> <?= htmlspecialchars($categoria['nombre']) ?>
+                <span class="badge bg-light text-dark ms-1"><?= $categoria['total_productos'] ?></span>
+            </button>
+            <?php endforeach; ?>
+        </div>
+
+        <!-- Filter Buttons - Subcategorías (si hay una categoría seleccionada) -->
+        <?php if ($categoria_filter > 0 && isset($subcategorias_por_categoria[$categoria_filter])): ?>
+        <div class="text-center mb-4">
+            <h6 class="mb-3 text-muted">Subcategorías</h6>
+            <button class="btn btn-outline-secondary btn-sm mx-1 mb-2 <?= $subcategoria_filter == 0 ? 'active' : '' ?>" 
+                    onclick="window.location.href='productos.php?categoria=<?= $categoria_filter ?>'">
+                <i class="fas fa-list"></i> Todas las subcategorías
+            </button>
+            <?php foreach ($subcategorias_por_categoria[$categoria_filter] as $subcategoria): ?>
+            <button class="btn btn-outline-info btn-sm mx-1 mb-2 <?= $subcategoria_filter == $subcategoria['id'] ? 'active' : '' ?>" 
+                    onclick="window.location.href='productos.php?subcategoria=<?= $subcategoria['id'] ?>'">
+                <i class="fas fa-folder-open"></i> <?= htmlspecialchars($subcategoria['nombre']) ?>
+                <span class="badge bg-light text-dark ms-1"><?= $subcategoria['total_productos'] ?></span>
+            </button>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+
+        <!-- Breadcrumb -->
+        <?php if ($categoria_filter || $subcategoria_filter): ?>
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="productos.php">Productos</a></li>
+                <?php if ($categoria_filter): ?>
+                    <?php 
+                    $categoria_actual = array_filter($categorias_principales, function($c) use ($categoria_filter) {
+                        return $c['id'] == $categoria_filter;
+                    });
+                    if (!empty($categoria_actual)) {
+                        $categoria_actual = array_values($categoria_actual)[0];
+                    ?>
+                    <li class="breadcrumb-item <?= $subcategoria_filter ? '' : 'active' ?>">
+                        <?php if ($subcategoria_filter): ?>
+                            <a href="productos.php?categoria=<?= $categoria_filter ?>"><?= htmlspecialchars($categoria_actual['nombre']) ?></a>
+                        <?php else: ?>
+                            <?= htmlspecialchars($categoria_actual['nombre']) ?>
+                        <?php endif; ?>
+                    </li>
+                    <?php } ?>
+                <?php endif; ?>
+                <?php if ($subcategoria_filter): ?>
+                    <?php 
+                    $subcategoria_actual = array_filter($categories, function($c) use ($subcategoria_filter) {
+                        return $c['id'] == $subcategoria_filter;
+                    });
+                    if (!empty($subcategoria_actual)) {
+                        $subcategoria_actual = array_values($subcategoria_actual)[0];
+                    ?>
+                    <li class="breadcrumb-item active"><?= htmlspecialchars($subcategoria_actual['nombre']) ?></li>
+                    <?php } ?>
+                <?php endif; ?>
+            </ol>
+        </nav>
+        <?php endif; ?>
+
+        <!-- Products Grid -->
+        <div class="row" id="products-grid">
+            <?php if (empty($products)): ?>
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No hay productos disponibles</h5>
+                <p class="text-muted">Los productos aparecerán aquí cuando sean agregados desde el panel de administración.</p>
+                <a href="admin/" class="btn btn-pinche mt-3">
+                    <i class="fas fa-plus me-2"></i>Agregar Productos
+                </a>
+            </div>
+            <?php else: ?>
+                <?php foreach ($products as $product): ?>
+                <div class="col-lg-4 col-md-6 mb-4 product-item" data-category="categoria<?= $product['categoria_id'] ?>">
+                    <div class="card product-card h-100">
+                        <div class="card-img-top product-image d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <?php if ($product['destacado']): ?>
+                                <span class="badge bg-warning position-absolute top-0 end-0 m-2">
+                                    <i class="fas fa-star me-1"></i>Destacado
+                                </span>
+                            <?php endif; ?>
+                            
+                            <?php if ($product['stock'] <= 0): ?>
+                                <span class="badge bg-danger position-absolute top-0 start-0 m-2">Sin Stock</span>
+                            <?php elseif ($product['stock'] <= 5): ?>
+                                <span class="badge bg-warning position-absolute top-0 start-0 m-2">Últimas Unidades</span>
+                            <?php endif; ?>
+                            
+                            <?php if ($product['imagen'] && file_exists($product['imagen'])): ?>
+                                <img src="mostrar-imagen.php?file=<?= urlencode(basename($product['imagen'])) ?>" 
+                                     alt="<?= htmlspecialchars($product['nombre']) ?>" 
+                                     class="img-fluid" 
+                                     style="width: 100%; height: 100%; object-fit: cover;"
+                                     onerror="this.src='mostrar-imagen.php?file=placeholder.jpg'">
+                            <?php else: ?>
+                                <div class="d-flex align-items-center justify-content-center h-100 w-100" 
+                                     style="background: linear-gradient(45deg, #f3f4f6, #e5e7eb);">
+                                    <i class="fas fa-box" style="font-size: 3rem; color: #9ca3af;"></i>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title"><?= htmlspecialchars($product['nombre']) ?></h5>
+                            <p class="card-text">
+                                <?= htmlspecialchars(substr($product['descripcion'] ?? 'Producto de calidad premium', 0, 100)) ?>
+                                <?= strlen($product['descripcion'] ?? '') > 100 ? '...' : '' ?>
+                            </p>
+                            
+                            <?php if ($product['categoria_completa']): ?>
+                            <small class="text-muted">
+                                <i class="fas fa-tag me-1"></i><?= htmlspecialchars($product['categoria_completa']) ?>
+                            </small>
+                            <?php endif; ?>
+                            
+                            <div class="price-section mb-3 mt-2">
+                                <span class="price">$<?= number_format($product['precio'], 2) ?></span>
+                                <?php if ($product['stock'] > 0): ?>
+                                    <small class="text-success ms-2">
+                                        <i class="fas fa-check-circle"></i> <?= $product['stock'] ?> disponibles
+                                    </small>
+                                <?php endif; ?>
+                            </div>
+                            
+                            <?php if ($product['stock'] > 0): ?>
+                                <button class="btn btn-pinche w-100" onclick="addToCart(<?= $product['id'] ?>)">
+                                    <i class="fas fa-shopping-cart me-2"></i>Agregar al Carrito
+                                </button>
+                            <?php else: ?>
+                                <button class="btn btn-secondary w-100" disabled>
+                                    <i class="fas fa-times me-2"></i>Sin Stock
+                                </button>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+    </section>
+
+    <?php include 'includes/footer.php'; ?>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/dropdown.js"></script>
+    <script>        
+        // Función para agregar productos al carrito
+        function addToCart(productId, quantity = 1) {
+            fetch('api/cart.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: 'add',
+                    product_id: productId,
+                    quantity: quantity
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ Producto agregado al carrito');
+                    updateCartCounter();
+                } else {
+                    alert('❌ Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('❌ Error al agregar producto al carrito');
+            });
+        }
+        
+        // Función para actualizar contador del carrito
+        function updateCartCounter() {
+            fetch('api/cart.php')
+                .then(response => response.json())
+                .then(data => {
+                    const counter = document.querySelector('.cart-counter');
+                    if (counter) {
+                        counter.textContent = data.summary.items_count;
+                        counter.style.display = data.summary.items_count > 0 ? 'inline' : 'none';
+                    }
+                })
+                .catch(error => console.error('Error updating cart counter:', error));
+        }
+        
+        // Inicializar contador del carrito al cargar la página
+        document.addEventListener('DOMContentLoaded', updateCartCounter);
+    </script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+/* DROPDOWN FIX CSS - Pinche Supplies */
+/* Este archivo corrige los problemas del menú desplegable */
+
+/* Reset de dropdown conflictivo */
+.nav-menu .dropdown-menu {
+    position: absolute !important;
+    top: 100% !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    background: white !important;
+    border-radius: 0 0 12px 12px !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important;
+    min-width: 600px !important;
+    max-width: 800px !important;
+    width: max-content !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: all 0.3s ease !important;
+    z-index: 1000 !important;
+    border-top: 3px solid #8B5CF6 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 1px solid #e5e7eb !important;
+    display: block !important;
+}
+
+/* Mostrar dropdown al hover */
+.nav-menu li:hover .dropdown-menu,
+.nav-menu .has-dropdown:hover .dropdown-menu {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateX(-50%) translateY(0) !important;
+}
+
+/* Elementos dentro del dropdown */
+.dropdown-menu .mega-menu-category {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0;
+    margin: 0;
+}
+
+.dropdown-menu .category-main-link {
+    display: block !important;
+    padding: 12px 16px !important;
+    color: #000 !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease !important;
+}
+
+.dropdown-menu .category-main-link:hover {
+    background-color: #f8fafc !important;
+    color: #8B5CF6 !important;
+}
+
+/* Subcategorías */
+.dropdown-menu .subcategories-menu {
+    background: #f8fafc !important;
+    padding: 8px 0 !important;
+    display: none !important;
+}
+
+.dropdown-menu .mega-menu-category:hover .subcategories-menu {
+    display: block !important;
+}
+
+.dropdown-menu .subcategory-link {
+    display: block !important;
+    padding: 8px 24px !important;
+    color: #666 !important;
+    text-decoration: none !important;
+    font-size: 0.875rem !important;
+    transition: all 0.2s ease !important;
+}
+
+.dropdown-menu .subcategory-link:hover {
+    background-color: #e5e7eb !important;
+    color: #8B5CF6 !important;
+}
+
+/* Headers y footers del menu */
+.dropdown-menu-header {
+    padding: 16px !important;
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+.dropdown-menu-footer {
+    padding: 16px !important;
+    background: #f8fafc !important;
+    border-top: 1px solid #e5e7eb !important;
+    text-align: center !important;
+}
+
+/* Asegurar que el dropdown sea clickeable */
+.nav-menu .has-dropdown {
+    position: relative !important;
+}
+
+.nav-menu .has-dropdown > a {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+/* Chevron rotation */
+.nav-menu .has-dropdown > a i.fa-chevron-down {
+    transition: transform 0.3s ease !important;
+}
+
+.nav-menu .has-dropdown:hover > a i.fa-chevron-down {
+    transform: rotate(180deg) !important;
+}
+
+/* Responsive fixes */
+@media (max-width: 768px) {
+    .nav-menu .dropdown-menu {
+        position: static !important;
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        width: 100% !important;
+        min-width: auto !important;
+        max-width: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        border-top: none !important;
+    }
+}

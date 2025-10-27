@@ -1,0 +1,11 @@
+nombre,descripcion,precio,categoria_id,imagen_url,stock,destacado
+"Taladro Profesional Black & Decker","Taladro percutor de 650W con mandril de 13mm. Ideal para trabajos en madera, metal y mampostería",89.99,1,"images/taladro-bd.jpg",15,1
+"Martillo de Carpintero 16oz","Martillo con mango ergonómico de fibra de vidrio. Cabeza forjada en acero al carbono",24.50,1,"images/martillo-carpintero.jpg",30,0
+"Set Destornilladores Precision","Set de 12 destornilladores de precisión con puntas intercambiables. Incluye estuche organizador",34.90,2,"images/destornilladores-precision.jpg",20,1
+"Sierra Circular 7-1/4","Sierra circular eléctrica de 1400W con hoja de 184mm. Corte limpio y preciso",145.00,3,"images/sierra-circular.jpg",8,1
+"Llaves Inglesas Set","Juego de 3 llaves inglesas: 8, 10 y 12 pulgadas. Cromado satinado resistente",42.75,2,"images/llaves-inglesas.jpg",12,0
+"Nivel Laser Autonivelante","Nivel láser verde de 3 líneas con base magnética. Precisión profesional",78.90,4,"images/nivel-laser.jpg",6,1
+"Caja de Herramientas Metálica","Caja portaherramientas de metal con 3 niveles y cerradura. Capacidad 50 herramientas",55.60,5,"images/caja-herramientas.jpg",10,0
+"Taladro Inalámbrico 20V","Taladro/atornillador inalámbrico con batería de litio. Incluye cargador y maletín",120.00,1,"images/taladro-inalambrico.jpg",18,1
+"Alicate Universal 8","Alicate universal cromado con empuñadura ergonómica. Corte lateral incluido",18.25,2,"images/alicate-universal.jpg",25,0
+"Flexómetro 5m Profesional","Cinta métrica de 5 metros con carcasa resistente a impactos. Freno automático",15.80,4,"images/flexometro.jpg",40,0

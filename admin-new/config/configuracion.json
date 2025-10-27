@@ -1,0 +1,12 @@
+{
+    "nombre_sitio": "Pinche Supplies",
+    "email_contacto": "admin@pinchesupplies.com",
+    "telefono_contacto": "",
+    "direccion": "",
+    "moneda": "ARS",
+    "zona_horaria": "America\/Buenos_Aires",
+    "productos_por_pagina": 12,
+    "permitir_stock_negativo": false,
+    "notificar_stock_bajo": true,
+    "stock_minimo_alerta": 5
+}

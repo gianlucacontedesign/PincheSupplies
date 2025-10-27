@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Subir Logo (Versión Simple)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .upload-btn {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        .upload-btn:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .manual-steps {
+            background: #e2e3e5;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .manual-steps ol {
+            margin: 10px 0;
+        }
+        .code {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 3px;
+            font-family: monospace;
+            border: 1px solid #ddd;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Subir Logo - Versión Simple</h1>
+        <p>Esta versión te permite subir tu logo de forma manual si hay problemas con el sistema automático.</p>
+        
+        <div class="manual-steps">
+            <h2>📋 Método Manual (Recomendado)</h2>
+            <p><strong>Sigue estos pasos para instalar tu logo:</strong></p>
+            <ol>
+                <li>Sube tu imagen de logo a la carpeta <code>assets/images/</code></li>
+                <li>Renombra tu archivo a <code>logo.webp</code> o <code>logo.png</code></li>
+                <li>Haz clic en el botón de abajo para aplicar el logo</li>
+            </ol>
+            
+            <button class="upload-btn" onclick="applyLogoManual()">🚀 Aplicar Logo al Sitio</button>
+        </div>
+        
+        <hr>
+        
+        <h2>📤 Subida Automática (Si funciona)</h2>
+        <form id="uploadForm" enctype="multipart/form-data">
+            <input type="file" name="logo" id="logoFile" accept="image/*" style="margin: 10px 0;">
+            <br>
+            <button type="submit" class="upload-btn">📤 Subir y Procesar</button>
+        </form>
+        
+        <div id="result"></div>
+        <div id="preview"></div>
+        
+        <div class="manual-steps">
+            <h2>🔧 Si tienes problemas</h2>
+            <p>Puedes editar manualmente el código:</p>
+            
+            <div class="code">
+Busca en los archivos .php esta línea:<br>
+&lt;h1&gt;🎨 PINCHE SUPPLIES&lt;/h1&gt;<br><br>
+
+Reemplázala por:<br>
+&lt;img src="assets/images/logo.png" alt="Pinche Supplies" style="max-width: 280px; height: auto;"&gt;
+            </div>
+            
+            <p><strong>Archivos a editar:</strong></p>
+            <ul>
+                <li>index.php</li>
+                <li>productos.php</li>
+                <li>producto.php</li>
+                <li>carrito.php</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('logoFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showResult('❌ Por favor selecciona un archivo', 'error');
+                return;
+            }
+            
+            // Mostrar preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('preview').innerHTML = 
+                    '<h3>Vista previa:</h3><img src="' + e.target.result + '" alt="Preview">';
+            };
+            reader.readAsDataURL(file);
+            
+            // Intentar subir
+            const formData = new FormData();
+            formData.append('logo', file);
+            
+            showResult('🔄 Procesando...', 'success');
+            
+            fetch('upload-logo-simple.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(data => {
+                try {
+                    const json = JSON.parse(data);
+                    if (json.success) {
+                        showResult('✅ ¡Logo subido exitosamente! <button class="upload-btn" onclick="applyLogoManual()" style="margin-left: 10px;">🚀 Aplicar al Sitio</button>', 'success');
+                    } else {
+                        showResult('❌ Error: ' + json.error, 'error');
+                    }
+                } catch (e) {
+                    // Si no es JSON, mostrar el HTML como error
+                    showResult('❌ Error del servidor: <br><pre>' + data.substring(0, 500) + '</pre>', 'error');
+                }
+            })
+            .catch(error => {
+                showResult('❌ Error de conexión: ' + error.message, 'error');
+            });
+        });
+        
+        function showResult(message, type) {
+            document.getElementById('result').innerHTML = '<div class="result ' + type + '">' + message + '</div>';
+        }
+        
+        function applyLogoManual() {
+            showResult('🔄 Aplicando logo...', 'success');
+            
+            fetch('apply-logo.php')
+            .then(response => response.text())
+            .then(data => {
+                showResult('✅ Logo aplicado! <a href="index.php" target="_blank">Ver sitio web</a>', 'success');
+            })
+            .catch(error => {
+                showResult('❌ Error aplicando logo. Usa el método manual descrito arriba.', 'error');
+            });
+        }
+    </script>
+</body>
+</html>

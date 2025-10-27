@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Configurar Logo Final - 100px × 200px</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+        }
+        
+        .logo-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #8B5CF6;
+        }
+        
+        .logo-preview {
+            max-width: 200px;
+            max-height: 100px;
+            border: 2px dashed #8B5CF6;
+            border-radius: 10px;
+            margin: 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8B5CF6;
+            font-weight: bold;
+            background: rgba(139, 92, 246, 0.05);
+        }
+        
+        .description {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 10px;
+            min-width: 200px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 500;
+            display: none;
+            text-align: left;
+        }
+        
+        .success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+        
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        
+        .warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        
+        .file-info {
+            font-family: monospace;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .step-list {
+            text-align: left;
+            margin: 20px 0;
+        }
+        
+        .step-list li {
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .step-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #16a34a;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Configurar Logo Final</h1>
+        
+        <div class="logo-info">
+            <h3>📏 Configuración del Logo</h3>
+            <div class="logo-preview" id="logoPreview">
+                100px × 200px<br>
+                <small>images/logo.jpg</small>
+            </div>
+            <p><strong>Archivo:</strong> <span class="file-info">images/logo.jpg</span></p>
+            <p><strong>Tamaño:</strong> 100px de alto × 200px de ancho</p>
+        </div>
+        
+        <p class="description">
+            Esta herramienta configurará tu logo en toda la web con el tamaño exacto 
+            y eliminará cualquier efecto borroso.
+        </p>
+        
+        <button class="btn" onclick="verificarYConfigurar()">
+            🔍 Verificar y Configurar Logo
+        </button>
+        
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        async function verificarYConfigurar() {
+            const btn = document.querySelector('.btn');
+            const status = document.getElementById('status');
+            
+            btn.disabled = true;
+            btn.textContent = '🔄 Verificando logo...';
+            status.style.display = 'none';
+            
+            try {
+                const response = await fetch('configurar-logo-final.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        action: 'configure_logo',
+                        path: 'images/logo.jpg',
+                        width: 200,
+                        height: 100
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    status.className = 'status success';
+                    let html = `✅ <strong>¡Logo configurado exitosamente!</strong><br><br>`;
+                    
+                    html += `<div class="step-list">`;
+                    html += `<h4>📋 Cambios realizados:</h4><ul>`;
+                    result.cambios.forEach(cambio => {
+                        html += `<li>${cambio}</li>`;
+                    });
+                    html += `</ul></div>`;
+                    
+                    if (result.archivos_modificados && result.archivos_modificados.length > 0) {
+                        html += `<h4>📝 Archivos modificados:</h4><ul>`;
+                        result.archivos_modificados.forEach(archivo => {
+                            html += `<li><code>${archivo}</code></li>`;
+                        });
+                        html += `</ul>`;
+                    }
+                    
+                    html += `<br><em><strong>🎉 Recarga tu sitio web para ver el logo configurado!</strong></em>`;
+                    
+                    status.innerHTML = html;
+                    btn.textContent = '✅ Logo Configurado';
+                    
+                } else {
+                    if (result.warning) {
+                        status.className = 'status warning';
+                        status.innerHTML = `
+                            ⚠️ <strong>Archivo no encontrado</strong><br>
+                            ${result.message}<br><br>
+                            <strong>📁 Para continuar:</strong><br>
+                            1. Sube tu archivo de logo como <code>images/logo.jpg</code><br>
+                            2. Asegúrate que las dimensiones sean apropiadas<br>
+                            3. Vuelve a ejecutar esta herramienta<br><br>
+                            <em>La configuración CSS ya está lista para cuando subas el archivo.</em>
+                        `;
+                        btn.textContent = '⚠️ Sube el logo primero';
+                    } else {
+                        status.className = 'status error';
+                        status.innerHTML = `❌ <strong>Error:</strong> ${result.message}`;
+                        btn.textContent = '❌ Error';
+                    }
+                }
+                
+            } catch (error) {
+                status.className = 'status error';
+                status.innerHTML = `❌ <strong>Error de conexión:</strong> ${error.message}`;
+                btn.textContent = '❌ Error';
+            }
+            
+            status.style.display = 'block';
+            btn.disabled = false;
+        }
+        
+        // Verificar si el logo existe al cargar la página
+        window.onload = function() {
+            const img = new Image();
+            img.onload = function() {
+                document.getElementById('logoPreview').innerHTML = `
+                    <img src="images/logo.jpg" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                `;
+            };
+            img.onerror = function() {
+                document.getElementById('logoPreview').innerHTML = `
+                    📁 Logo no encontrado<br>
+                    <small>Sube images/logo.jpg</small>
+                `;
+            };
+            img.src = 'images/logo.jpg?' + Date.now(); // Cache busting
+        };
+    </script>
+</body>
+</html>

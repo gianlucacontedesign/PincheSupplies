@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: pinche-supplies-web
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_NAME=pinche_supplies
+      - DB_USER=root
+      - DB_PASSWORD=pinche123
+    networks:
+      - pinche-network
+
+  db:
+    image: mysql:8.0
+    container_name: pinche-supplies-db
+    ports:
+      - "3307:3306"  # Puerto externo 3307 para evitar conflictos
+    environment:
+      MYSQL_ROOT_PASSWORD: pinche123
+      MYSQL_DATABASE: pinche_supplies
+      MYSQL_USER: pinche_user
+      MYSQL_PASSWORD: pinche123
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - pinche-network
+    command: --default-authentication-plugin=mysql_native_password
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: pinche-supplies-pma
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: pinche123
+    depends_on:
+      - db
+    networks:
+      - pinche-network
+
+volumes:
+  db_data:
+
+networks:
+  pinche-network:
+    driver: bridge

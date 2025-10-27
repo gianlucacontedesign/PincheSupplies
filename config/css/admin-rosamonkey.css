@@ -1,0 +1,492 @@
+/* Admin Panel Rosa Monkey Style */
+
+:root {
+    /* Colores Rosa Monkey */
+    --primary-color: #B91C1C;
+    --primary-dark: #991B1B;
+    --accent-color: #DC2626;
+    --bg-white: #ffffff;
+    --bg-light: #f8f9fa;
+    --bg-gradient: linear-gradient(135deg, #ff1744 0%, #b91c1c 50%, #d32f2f 100%);
+    --bg-dark: #000000;
+    --text-dark: #000000;
+    --text-gray: #6c757d;
+    --text-light: #ffffff;
+    --border-color: #dee2e6;
+    --shadow-sm: 0 .125rem .25rem rgba(0,0,0,.075);
+    --shadow-md: 0 .5rem 1rem rgba(0,0,0,.15);
+    --shadow-lg: 0 1rem 3rem rgba(0,0,0,.175);
+    --border-radius: 12px;
+    --border-radius-lg: 16px;
+}
+
+/* Reset y Base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-light);
+    color: var(--text-dark);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* === LOGIN PAGE STYLES === */
+.login-body {
+    background: var(--bg-gradient);
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.login-body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+    pointer-events: none;
+}
+
+.login-card {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border-radius: var(--border-radius-lg);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.15), 0 0 0 1px rgba(255,255,255,0.2);
+    padding: 3rem;
+    width: 450px;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.login-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: var(--bg-gradient);
+    border-radius: 0 0 4px 4px;
+}
+
+.login-logo {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.login-logo h3 {
+    font-size: 2rem;
+    font-weight: 800;
+    background: var(--bg-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+}
+
+.login-logo .subtitle {
+    color: var(--text-gray);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* === ADMIN PANEL STYLES === */
+.admin-header {
+    background: var(--bg-gradient);
+    color: var(--text-light);
+    padding: 1.5rem 0;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+}
+
+.admin-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+}
+
+.admin-header h2 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.admin-header .fa-tools {
+    background: rgba(255,255,255,0.2);
+    padding: 0.5rem;
+    border-radius: 8px;
+    font-size: 1.25rem;
+}
+
+/* Cards y Containers */
+.card-rosamonkey {
+    background: var(--bg-white);
+    border: none;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.card-rosamonkey:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.card-rosamonkey .card-header {
+    background: linear-gradient(135deg, var(--bg-light) 0%, #ffffff 100%);
+    border-bottom: 2px solid var(--primary-color);
+    padding: 1.25rem 1.5rem;
+    font-weight: 600;
+}
+
+.card-rosamonkey .card-header h5 {
+    margin: 0;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.card-rosamonkey .card-header i {
+    color: var(--primary-color);
+    background: rgba(185, 28, 28, 0.1);
+    padding: 0.5rem;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+.card-rosamonkey .card-body {
+    padding: 1.5rem;
+}
+
+/* Navegación por pestañas */
+.nav-tabs-rosamonkey {
+    border-bottom: 2px solid var(--border-color);
+    margin-bottom: 0;
+}
+
+.nav-tabs-rosamonkey .nav-link {
+    border: none;
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+    color: var(--text-gray);
+    font-weight: 500;
+    padding: 1rem 1.5rem;
+    transition: all 0.3s ease;
+    position: relative;
+    margin-right: 0.25rem;
+}
+
+.nav-tabs-rosamonkey .nav-link:hover {
+    background: rgba(185, 28, 28, 0.05);
+    color: var(--primary-color);
+}
+
+.nav-tabs-rosamonkey .nav-link.active {
+    background: var(--primary-color);
+    color: var(--text-light);
+    border-bottom: 2px solid var(--primary-color);
+}
+
+.nav-tabs-rosamonkey .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--primary-color);
+}
+
+/* Botones */
+.btn-rosamonkey {
+    background: var(--bg-gradient);
+    border: none;
+    color: var(--text-light);
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-rosamonkey:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    color: var(--text-light);
+}
+
+.btn-rosamonkey:active {
+    transform: translateY(0);
+}
+
+.btn-rosamonkey-outline {
+    background: transparent;
+    border: 2px solid var(--primary-color);
+    color: var(--primary-color);
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+}
+
+.btn-rosamonkey-outline:hover {
+    background: var(--primary-color);
+    color: var(--text-light);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Forms */
+.form-control-rosamonkey {
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 0.875rem 1rem;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+}
+
+.form-control-rosamonkey:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.1);
+    outline: none;
+}
+
+.form-select-rosamonkey {
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 0.875rem 1rem;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+}
+
+.form-select-rosamonkey:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.1);
+    outline: none;
+}
+
+.form-label-rosamonkey {
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* Tables */
+.table-rosamonkey {
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.table-rosamonkey thead th {
+    background: var(--bg-gradient);
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none;
+    padding: 1rem 0.75rem;
+}
+
+.table-rosamonkey tbody tr {
+    transition: all 0.3s ease;
+}
+
+.table-rosamonkey tbody tr:hover {
+    background-color: rgba(185, 28, 28, 0.03);
+}
+
+.table-rosamonkey tbody td {
+    padding: 1rem 0.75rem;
+    vertical-align: middle;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Badges */
+.badge-rosamonkey {
+    background: var(--bg-gradient);
+    color: var(--text-light);
+    padding: 0.5rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-warning-rosamonkey {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    color: var(--text-light);
+    padding: 0.5rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Alerts */
+.alert-rosamonkey {
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 1rem 1.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.alert-success-rosamonkey {
+    background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+    color: var(--text-light);
+}
+
+.alert-danger-rosamonkey {
+    background: var(--bg-gradient);
+    color: var(--text-light);
+}
+
+/* Image upload area */
+.upload-area {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    background: var(--bg-light);
+}
+
+.upload-area:hover {
+    border-color: var(--primary-color);
+    background: rgba(185, 28, 28, 0.03);
+}
+
+.upload-area.dragover {
+    border-color: var(--primary-color);
+    background: rgba(185, 28, 28, 0.05);
+}
+
+/* Stats cards */
+.stats-card {
+    background: var(--bg-white);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.stats-card .stats-icon {
+    width: 3rem;
+    height: 3rem;
+    background: rgba(185, 28, 28, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    color: var(--primary-color);
+    font-size: 1.25rem;
+}
+
+.stats-card .stats-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin-bottom: 0.25rem;
+}
+
+.stats-card .stats-label {
+    color: var(--text-gray);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .login-card {
+        width: 90%;
+        margin: 1rem;
+        padding: 2rem 1.5rem;
+    }
+    
+    .admin-header h2 {
+        font-size: 1.5rem;
+    }
+    
+    .card-rosamonkey .card-body {
+        padding: 1rem;
+    }
+    
+    .stats-card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Animaciones */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* Loading states */
+.loading {
+    position: relative;
+    overflow: hidden;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}

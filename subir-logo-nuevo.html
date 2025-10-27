@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📁 Subir Logo - images/logo.jpg</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+        
+        .upload-area {
+            border: 3px dashed #8B5CF6;
+            border-radius: 15px;
+            padding: 40px 20px;
+            margin: 20px 0;
+            background: rgba(139, 92, 246, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            background: rgba(139, 92, 246, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: #8B5CF6;
+            margin-bottom: 10px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .description {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .file-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+            font-family: monospace;
+            border-left: 4px solid #8B5CF6;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 10px;
+            min-width: 200px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 500;
+            display: none;
+        }
+        
+        .success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+        
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        
+        .preview {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            display: none;
+        }
+        
+        .preview img {
+            max-width: 200px;
+            max-height: 100px;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📁 Subir Logo</h1>
+        
+        <p class="description">
+            Sube tu archivo de logo para configurarlo automáticamente 
+            en toda la web con el tamaño 100px × 200px.
+        </p>
+        
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+            <div class="upload-icon">📁</div>
+            <h3>Haz clic para seleccionar tu logo</h3>
+            <p>O arrastra y suelta el archivo aquí</p>
+            <small>Formatos: JPG, JPEG, PNG</small>
+        </div>
+        
+        <input type="file" id="fileInput" class="file-input" accept="image/*" onchange="handleFileSelect(event)">
+        
+        <div class="file-info">
+            <strong>📂 Ubicación final:</strong> images/logo.jpg<br>
+            <strong>📏 Tamaño objetivo:</strong> 100px alto × 200px ancho<br>
+            <strong>🔧 Auto-redimensionar:</strong> Sí
+        </div>
+        
+        <div id="preview" class="preview">
+            <h4>Vista previa:</h4>
+            <img id="previewImg" src="" alt="Preview">
+        </div>
+        
+        <button class="btn" id="uploadBtn" onclick="subirLogo()" disabled>
+            📤 Subir Logo
+        </button>
+        
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        
+        // Drag and drop functionality
+        const uploadArea = document.querySelector('.upload-area');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = 'rgba(139, 92, 246, 0.15)';
+        });
+        
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = 'rgba(139, 92, 246, 0.05)';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = 'rgba(139, 92, 246, 0.05)';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+        
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+        
+        function handleFile(file) {
+            // Validar tipo de archivo
+            if (!file.type.match('image.*')) {
+                showStatus('error', 'Por favor selecciona un archivo de imagen válido.');
+                return;
+            }
+            
+            // Validar tamaño (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                showStatus('error', 'El archivo es muy grande. Máximo 5MB.');
+                return;
+            }
+            
+            selectedFile = file;
+            
+            // Mostrar preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('preview').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+            
+            // Habilitar botón de subida
+            document.getElementById('uploadBtn').disabled = false;
+            
+            // Actualizar área de upload
+            uploadArea.innerHTML = `
+                <div class="upload-icon">✅</div>
+                <h3>${file.name}</h3>
+                <p>Archivo seleccionado correctamente</p>
+                <small>Haz clic en "Subir Logo" para continuar</small>
+            `;
+        }
+        
+        async function subirLogo() {
+            if (!selectedFile) {
+                showStatus('error', 'No hay archivo seleccionado.');
+                return;
+            }
+            
+            const btn = document.getElementById('uploadBtn');
+            btn.disabled = true;
+            btn.textContent = '🔄 Subiendo...';
+            
+            try {
+                const formData = new FormData();
+                formData.append('logo', selectedFile);
+                formData.append('action', 'upload_logo');
+                
+                const response = await fetch('procesar-upload-logo.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus('success', `
+                        ✅ <strong>¡Logo subido exitosamente!</strong><br>
+                        📂 Guardado como: ${result.final_path}<br>
+                        📏 Redimensionado a: ${result.dimensions}<br><br>
+                        <strong>🎉 Ahora ve a <a href="configurar-logo-final.html" style="color: #8B5CF6;">configurar-logo-final.html</a> para aplicarlo en todo el sitio.</strong>
+                    `);
+                    btn.textContent = '✅ Logo Subido';
+                } else {
+                    showStatus('error', `❌ Error: ${result.message}`);
+                    btn.disabled = false;
+                    btn.textContent = '📤 Subir Logo';
+                }
+                
+            } catch (error) {
+                showStatus('error', `❌ Error de conexión: ${error.message}`);
+                btn.disabled = false;
+                btn.textContent = '📤 Subir Logo';
+            }
+        }
+        
+        function showStatus(type, message) {
+            const status = document.getElementById('status');
+            status.className = `status ${type}`;
+            status.innerHTML = message;
+            status.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
